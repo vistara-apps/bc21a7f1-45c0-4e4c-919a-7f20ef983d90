@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-accent: hsl(170 70% 40%);
+  --color-primary: hsl(220 88% 50%);
+  --color-surface: hsl(220 20% 100%);
+  --color-secondary: hsl(0 0% 60%);
+  --color-background: hsl(220 20% 95%);
+  --color-text-primary: hsl(220 20% 12%);
+  --color-text-secondary: hsl(220 20% 30%);
+  --radius-lg: 16px;
+  --radius-md: 10px;
+  --radius-sm: 6px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 20px;
+  --spacing-xl: 32px;
+}
+
+@layer base {
+  * {
+    @apply border-gray-200;
+  }
+  
+  body {
+    @apply bg-gradient-to-br from-purple-500 via-blue-600 to-pink-500 text-white min-h-screen;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-white bg-opacity-10 backdrop-blur-lg border border-white border-opacity-20 rounded-lg shadow-card;
+  }
+  
+  .glass-button {
+    @apply bg-white bg-opacity-20 backdrop-blur-sm border border-white border-opacity-30 rounded-lg px-4 py-2 text-white font-medium hover:bg-opacity-30 transition-all duration-200 shadow-lg;
+  }
+  
+  .primary-button {
+    @apply bg-gradient-to-r from-orange-400 to-orange-500 text-white px-6 py-3 rounded-lg font-medium hover:from-orange-500 hover:to-orange-600 transition-all duration-200 shadow-lg hover:shadow-xl;
+  }
+  
+  .accent-button {
+    @apply bg-gradient-to-r from-teal-400 to-teal-500 text-white px-4 py-2 rounded-lg font-medium hover:from-teal-500 hover:to-teal-600 transition-all duration-200 shadow-lg;
+  }
+  
+  .metric-card {
+    @apply glass-card p-4 hover:bg-opacity-15 transition-all duration-200;
+  }
+  
+  .feature-card {
+    @apply glass-card p-6 hover:bg-opacity-15 transition-all duration-200 cursor-pointer;
+  }
+  
+  .input-field {
+    @apply bg-white bg-opacity-10 backdrop-blur-sm border border-white border-opacity-30 rounded-lg px-4 py-3 text-white placeholder-white placeholder-opacity-70 focus:outline-none focus:ring-2 focus:ring-white focus:ring-opacity-50;
+  }
+  
+  .text-gradient {
+    @apply bg-gradient-to-r from-white to-blue-100 bg-clip-text text-transparent;
+  }
+}
+
+@layer utilities {
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+  
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+}
