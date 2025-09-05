@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { IncidentReport } from '@/lib/types';
 import { getCurrentLocation, generateId, validateIncidentReport } from '@/lib/utils';
 import { MapPin, Clock, Camera, Save, AlertCircle } from 'lucide-react';
+import { MediaUpload } from './MediaUpload';
+import { MediaFile, MediaStorage } from '@/lib/media-utils';
 
 interface IncidentFormProps {
   onSubmit: (report: Partial<IncidentReport>) => void;
@@ -18,6 +20,7 @@ export function IncidentForm({ onSubmit, variant = 'basic' }: IncidentFormProps)
     vehicleNumber: '',
     tags: [] as string[],
   });
+  const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
   
   const [location, setLocation] = useState<any>(null);
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
@@ -46,6 +49,20 @@ export function IncidentForm({ onSubmit, variant = 'basic' }: IncidentFormProps)
       return;
     }
 
+    // Prepare media attachments for storage
+    let mediaAttachments: string[] = [];
+    if (variant === 'withMedia' && mediaFiles.length > 0) {
+      try {
+        const storageData = await MediaStorage.prepareForStorage(mediaFiles);
+        mediaAttachments = storageData.map(item => item.id);
+        // In a real app, you would upload these to a server or cloud storage
+        // For now, we'll store them in localStorage as base64
+        localStorage.setItem(`incident_media_${generateId()}`, JSON.stringify(storageData));
+      } catch (error) {
+        console.error('Failed to process media files:', error);
+      }
+    }
+
     const report: Partial<IncidentReport> = {
       reportId: generateId('incident_'),
       timestamp: new Date(),
@@ -62,6 +79,7 @@ export function IncidentForm({ onSubmit, variant = 'basic' }: IncidentFormProps)
         vehicleNumber: formData.vehicleNumber || undefined,
       },
       tags: formData.tags,
+      mediaAttachments,
     };
 
     const validationErrors = validateIncidentReport(report);
@@ -195,13 +213,11 @@ export function IncidentForm({ onSubmit, variant = 'basic' }: IncidentFormProps)
         {variant === 'withMedia' && (
           <div>
             <label className="block text-white font-medium mb-2">Media Attachments</label>
-            <button
-              type="button"
-              className="glass-button w-full flex items-center justify-center space-x-2 py-3"
-            >
-              <Camera className="w-4 h-4" />
-              <span>Add Photo/Video</span>
-            </button>
+            <MediaUpload
+              onFilesChange={setMediaFiles}
+              maxFiles={5}
+              disabled={isSubmitting}
+            />
           </div>
         )}
 

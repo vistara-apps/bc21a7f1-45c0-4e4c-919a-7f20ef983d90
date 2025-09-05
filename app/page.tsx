@@ -8,6 +8,7 @@ import { RightsCardDisplay } from '@/components/RightsCardDisplay';
 import { IncidentForm } from '@/components/IncidentForm';
 import { ScriptSelector } from '@/components/ScriptSelector';
 import { CallToActionButton } from '@/components/CallToActionButton';
+import { LawLibrary } from '@/components/LawLibrary';
 import { 
   Shield, 
   FileText, 
@@ -19,17 +20,18 @@ import {
   TrendingUp
 } from 'lucide-react';
 import { 
-  getCurrentLocation, 
   generateRightsCard, 
-  processPayment,
   generateId 
 } from '@/lib/utils';
+import { locationService } from '@/lib/geocoding';
+import { usePayments } from '@/lib/payments';
 import { RightsCard, IncidentReport, CommunicationScript } from '@/lib/types';
 import { PRICING } from '@/lib/constants';
 
 export default function HomePage() {
   const { setFrameReady } = useMiniKit();
-  const [currentView, setCurrentView] = useState<'home' | 'rights-card' | 'incident-form' | 'scripts'>('home');
+  const { processPayment } = usePayments();
+  const [currentView, setCurrentView] = useState<'home' | 'rights-card' | 'incident-form' | 'scripts' | 'law-library'>('home');
   const [rightsCard, setRightsCard] = useState<RightsCard | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState<'en' | 'es'>('en');
@@ -62,14 +64,19 @@ export default function HomePage() {
     setIsLoading(true);
     try {
       // Get current location
-      const location = await getCurrentLocation();
+      const location = await locationService.getCurrentLocation();
       setUserLocation(location);
       
       // Process payment
-      const paymentSuccess = await processPayment(PRICING.rightsCard, 'Rights Card Generation');
+      const paymentResult = await processPayment({
+        amount: PRICING.rightsCard,
+        currency: 'USD',
+        description: 'Rights Card Generation',
+        metadata: { feature: 'rights_card', location: location.state }
+      });
       
-      if (!paymentSuccess) {
-        throw new Error('Payment failed');
+      if (!paymentResult.success) {
+        throw new Error(paymentResult.error || 'Payment failed');
       }
       
       // Generate rights card
@@ -173,7 +180,7 @@ export default function HomePage() {
           title="State Law Library"
           description="Browse easy-to-understand explanations of relevant laws in your state."
           icon={<BookOpen className="w-6 h-6 text-white" />}
-          onClick={() => alert('Law Library coming soon!')}
+          onClick={() => setCurrentView('law-library')}
         />
       </div>
 
@@ -247,6 +254,14 @@ export default function HomePage() {
               variant="multiLang"
             />
           </div>
+        );
+        
+      case 'law-library':
+        return (
+          <LawLibrary
+            userState={userLocation?.state}
+            onBack={() => setCurrentView('home')}
+          />
         );
         
       default:
